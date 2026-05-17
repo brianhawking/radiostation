@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { Tab } from '../types'
+import type { Tab, Station } from '../types'
 import TabBar from './TabBar'
 import WaveformBars from './WaveformBars'
 import NowPlayingStrip from './NowPlayingStrip'
@@ -8,10 +8,11 @@ interface Props {
   activeTab: Tab
   onTabChange: (tab: Tab) => void
   selectedStationId: string | null
+  stations: Station[]
   children: ReactNode
 }
 
-export default function AppShell({ activeTab, onTabChange, selectedStationId, children }: Props) {
+export default function AppShell({ activeTab, onTabChange, selectedStationId, stations, children }: Props) {
   return (
     <div className="h-screen flex flex-col bg-rs-bg text-rs-text font-sans">
 
@@ -42,7 +43,7 @@ export default function AppShell({ activeTab, onTabChange, selectedStationId, ch
       </main>
 
       {/* Now Playing strip */}
-      <NowPlayingStrip selectedStationId={selectedStationId} />
+      <NowPlayingStrip selectedStationId={selectedStationId} stations={stations} />
 
     </div>
   )

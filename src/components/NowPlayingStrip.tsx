@@ -1,5 +1,10 @@
+import type { Station } from '../types'
 import WaveformBars from './WaveformBars'
-import { stations } from '../mockData'
+
+interface Props {
+  selectedStationId: string | null
+  stations: Station[]
+}
 
 // All heights baked into SVG — no inline styles needed
 function VUMeter() {
@@ -45,14 +50,10 @@ function Waveform({ className = '' }: { className?: string }) {
   )
 }
 
-interface Props {
-  selectedStationId: string | null
-}
-
-export default function NowPlayingStrip({ selectedStationId }: Props) {
+export default function NowPlayingStrip({ selectedStationId, stations }: Props) {
   const activeStation = selectedStationId
-    ? stations.find((s) => s.id === selectedStationId) ?? null
-    : stations.find((s) => s.status === 'active') ?? null
+    ? (stations.find((s) => s.id === selectedStationId) ?? null)
+    : (stations.find((s) => s.status === 'active') ?? null)
 
   return (
     <div className="flex-none h-14 bg-rs-surface border-t border-rs-accent/15 flex items-center px-5 gap-5 overflow-hidden">

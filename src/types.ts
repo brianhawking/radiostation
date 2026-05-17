@@ -9,6 +9,7 @@ export interface SetListItem {
   label: string
   section: SetListSection
   stationId: string | null   // optional link to a Station
+  checked?: boolean
 }
 
 // Stations
@@ -28,6 +29,7 @@ export interface Decision {
 export interface Todo {
   id: string
   text: string
+  checked?: boolean
 }
 
 export interface Station {
