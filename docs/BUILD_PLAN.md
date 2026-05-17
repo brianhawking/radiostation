@@ -85,26 +85,95 @@ No backend. No database. No persistence. Data is hardcoded in the frontend.
 
 ---
 
-## Phase 2: Local Persistence (planned, not scoped)
+## Phase 2: Local Persistence — COMPLETE
 
-Rough outline only. Will be detailed in a future BUILD_PLAN update.
+Goal: Make the app minimally usable. Data survives page reloads. Core interactions work.
 
-- Define file read/write abstraction layer
-- Implement Set List: read/write daily Markdown file
-- Implement Stations: read/write station folder structure (station.md, todos.md, park-notes/)
-- Implement Crates: read/write individual Markdown files per item
-- Add create/edit flows in the UI
-- Wire Tune Back In and Park It buttons to persistence
-- Add park-note creation flow with timestamp
+Storage: `localStorage`. No filesystem, no server. Data migrates to a proper storage layer in a future phase.
 
-**Likely approach:** Electron or Tauri wrapper to get local filesystem access. Or: a minimal local Node server that serves and writes files, with the UI still running in the browser. Decision deferred.
+### Step 1 — Storage layer ✅
+
+- [x] Write `src/storage.ts` with read/write helpers for all three entities
+- [x] Seed localStorage from mock data on first load (idempotent via `radiostation:seeded` flag)
+- [x] Wire `App.tsx` to load from storage on init and persist on each state change
+
+### Step 2 — Inline editing ✅
+
+- [x] Build `InlineEdit` component: display → textarea → save/cancel, ⌘↵ to save, Esc to cancel
+- [x] Wire to Where's My Head At, Current Signal, Next Useful Move in StationsScreen
+
+### Step 3 — Station lifecycle ✅
+
+- [x] Park It: inline textarea with note → updates status to `parked` and stores `parkNote`
+- [x] Tune Back In: updates status to `active`
+- [x] Station Controls rail shows context-appropriate button (Park It for active, Tune Back In for parked)
+- [x] Functional todo checkboxes in right rail
+
+### Step 4 — Set List interactions ✅
+
+- [x] Functional checkboxes on all Set List items
+- [x] Add new items to any section via inline input row
+- [x] Delete items (X button on hover)
+- [x] Move item between sections via section picker dropdown
+
+### Step 5 — Stations: add new ✅
+
+- [x] "+ New Station" inline form in channel list footer
+- [x] New stations created with `active` status and blank context fields
+
+### Step 6 — Crates: add / delete ✅
+
+- [x] "+ Add to Crates" form in CratesScreen header: title, type, summary, tags
+- [x] Delete crate items (X button on hover on CrateCard)
 
 ---
 
-## Phase 3+: TBD
+## Phase 3: Markdown Export — IN PROGRESS
+
+Goal: Add a one-way Markdown export foundation. Users can copy context as Markdown to paste into AI tools, notes, or docs.
+
+Architecture: JSON stays as app state. Markdown is generated on demand and never stored or parsed back.
+
+### Step 1 — Conversion layer ✅
+
+- [x] Write `src/markdown.ts` with pure conversion functions:
+  - `setListToMarkdown(items, stationMap)` — full set list with date header and sections
+  - `stationToMarkdown(station)` — full station context with all modules
+  - `crateItemToMarkdown(item, stationName)` — item with metadata and body
+- [x] Write `src/useCopy.ts` hook — `navigator.clipboard.writeText()` with 1500ms "Copied!" feedback
+
+### Step 2 — Copy affordances ✅
+
+- [x] SetListScreen: "Copy as Markdown" button in screen header
+- [x] StationsScreen: copy icon in NOW PLAYING card top-right
+- [x] CrateCard: copy icon in hover actions alongside delete X
+
+### Step 3 — Sample data ✅
+
+- [x] Create `sample-data/` directory with representative exported files:
+  - `sample-data/today/set-list-example.md`
+  - `sample-data/stations/active-station-example.md`
+  - `sample-data/stations/parked-station-example.md`
+  - `sample-data/crates/command-example.md`
+  - `sample-data/crates/prompt-example.md`
+
+### Step 4 — Docs ✅
+
+- [x] Create `docs/DECISIONS.md` capturing key architectural decisions
+- [x] Update `docs/DATA_MODEL.md` with Markdown export format spec
+- [x] Update `docs/BUILD_PLAN.md` (this file)
+- [x] Update `docs/ACCEPTANCE_CRITERIA.md` with Phase 3 criteria
+- [x] Update `README.md` with Export section
+
+---
+
+## Phase 4+: TBD
 
 Possible directions (not committed):
+
+- Crate item detail view / expand-in-place
+- Quick-capture flow (drop a note into a station or crate from anywhere)
 - Local full-text search index (e.g., FlexSearch)
 - AI-assisted context recovery (summarize park notes, suggest next move)
-- Quick-capture flow (global hotkey -> drop a note into a station or crate)
-- Export / backup tooling
+- Export to file (download .md) in addition to clipboard copy
+- Filesystem persistence via Tauri or Electron wrapper

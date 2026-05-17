@@ -67,9 +67,45 @@ These criteria define what "done" means for the Phase 1 static UI prototype. All
 
 ---
 
+---
+
+## Phase 2 — Local Persistence
+
+- [x] Data survives page reloads (localStorage)
+- [x] Mock data is seeded on first load; subsequent reloads use saved state
+- [x] Where's My Head At is inline-editable and persists
+- [x] Current Signal is inline-editable and persists
+- [x] Next Useful Move is inline-editable and persists
+- [x] Park It updates station status to parked and stores a park note
+- [x] Tune Back In updates station status to active
+- [x] Station Controls rail shows context-appropriate button (Park It for active, Tune Back In for parked)
+- [x] Set List checkboxes are functional and persist
+- [x] Set List items can be added to any section
+- [x] Set List items can be deleted
+- [x] Set List items can be moved between sections
+- [x] New stations can be added via inline form in channel list
+- [x] Crate items can be added via "+ Add to Crates" form
+- [x] Crate items can be deleted
+
+---
+
+## Phase 3 — Markdown Export
+
+- [x] "Copy as Markdown" button in SetListScreen header copies full set list as Markdown
+- [x] Copy icon in NOW PLAYING card copies station context as Markdown
+- [x] Copy icon on CrateCard hover copies crate item as Markdown
+- [x] Copy feedback: button/icon shows "Copied!" or checkmark for 1500ms after copy
+- [x] Exported Markdown includes a date header (set list) or status line (station)
+- [x] Exported set list groups items by section with correct section headings and icons
+- [x] Exported station includes all populated modules (skips empty ones)
+- [x] Exported crate item includes type, tags, summary, and body if present
+- [x] `sample-data/` directory contains representative exported Markdown files
+
+---
+
 ## Non-Criteria for Phase 1
 
-The following are explicitly out of scope and should NOT be built:
+The following are explicitly out of scope and should NOT be built in Phase 1:
 
 - Adding, editing, or deleting any items
 - Persisting any data between page reloads

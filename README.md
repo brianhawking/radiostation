@@ -81,4 +81,25 @@ All data is hardcoded mock data. Nothing persists between reloads.
 - No AI features
 - No crate item detail view (cards are self-contained)
 
-Phase 2 will add local persistence. Phase 3+ will consider AI-assisted context recovery.
+## Phase 2 — what's included
+
+- **Persistence** — all data saved to `localStorage`, survives page reloads
+- **Inline editing** — Where's My Head At, Current Signal, Next Useful Move (⌘↵ to save, Esc to cancel)
+- **Station lifecycle** — Park It (with note) and Tune Back In
+- **Set List** — functional checkboxes, add items per section, delete items, move between sections
+- **Stations** — add new stations via inline form in the channel list
+- **Crates** — add and delete crate items
+
+## Phase 3 — what's included
+
+- **Markdown export** — copy any station, the full set list, or a crate item as Markdown to your clipboard
+  - "Copy as Markdown" button in the Set List screen header
+  - Copy icon in the NOW PLAYING card (Stations screen)
+  - Copy icon on CrateCard hover (alongside delete)
+- **Sample data** — `sample-data/` directory with representative exported Markdown files
+
+Export is one-way only. Clipboard → AI tools, notes apps, or docs. Nothing is parsed back in.
+
+---
+
+Phase 4+ will consider filesystem persistence, quick capture, and AI-assisted context recovery.

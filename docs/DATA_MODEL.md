@@ -116,6 +116,94 @@ Frontmatter will carry structured fields (id, type, stationId, dates). Body is M
 
 ---
 
+## Markdown Export Format
+
+Markdown is generated on demand from the live JSON state. It is never stored back or parsed. The format is intentionally readable as plain text — suited for pasting into AI tools, notes apps, or documentation.
+
+### Set List export
+
+```markdown
+# Today's Set List
+MON · MAY 11, 2026
+
+## ⚡ Must Play
+- [x] Item label  _(Station Name)_
+- [ ] Item label
+
+## ★ Should Play
+- [ ] Item label
+
+## ↻ Encore
+...
+
+## ⊘ Not Today
+...
+```
+
+- Date is formatted from `new Date()` at time of copy
+- Sections with no items are omitted
+- Station name suffix is omitted if `stationId` is null
+
+### Station export
+
+```markdown
+# Station Name
+Status: Active · Updated May 11
+
+---
+
+## Where's My Head At
+[mindsetNote]
+
+## Current Signal
+[whereILeftOff]
+
+## Open Loops
+- question text
+- question text
+
+## Decisions / Calls Made
+- decision text _(date)_
+
+## Next Useful Move
+[nextMove]
+
+---
+
+## Up Next
+- [ ] todo text
+- [x] todo text
+
+_Last parked: [parkNote]_
+```
+
+- Sections with no content are omitted (`mindsetNote` is nullable; empty `openQuestions` or `decisionsMade` are skipped)
+- `todos` block is preceded by `---` separator
+- `parkNote` only rendered if present
+
+### CrateItem export
+
+```markdown
+# Item Title
+Type: command · Tags: #tag · #tag
+
+Item summary text.
+
+---
+
+Full body content if present.
+
+---
+
+_Associated with: Station Name_
+```
+
+- Tags formatted as `#tag` joined with ` · `
+- Body block omitted if `body` is empty
+- Station association omitted if `stationId` is null
+
+---
+
 ## Mock Data Spec
 
 Phase 1 mock data should be realistic and representative. Guidelines:

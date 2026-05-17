@@ -1,14 +1,25 @@
+import { useState } from 'react'
 import StationCard from '../components/StationCard'
 import StationTodos from '../components/StationTodos'
 import StatusBadge from '../components/StatusBadge'
-import { stations } from '../mockData'
+import InlineEdit from '../components/InlineEdit'
+import { useCopy } from '../useCopy'
+import { stationToMarkdown } from '../markdown'
+import type { Station } from '../types'
 
 interface Props {
+  stations: Station[]
   selectedStationId: string | null
   onSelectStation: (id: string) => void
+  onUpdateStation: (id: string, updates: Partial<Station>) => void
+  onAddStation: (name: string) => void
 }
 
 const moduleLabel = 'text-[10px] uppercase tracking-widest font-bold mb-2.5'
+
+function todayLabel() {
+  return new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
 
 function NowPlayingWaveform() {
   return (
@@ -25,7 +36,11 @@ function NowPlayingWaveform() {
   )
 }
 
-export default function StationsScreen({ selectedStationId, onSelectStation }: Props) {
+export default function StationsScreen({ stations, selectedStationId, onSelectStation, onUpdateStation, onAddStation }: Props) {
+  const [addingStation, setAddingStation] = useState(false)
+  const [stationDraft, setStationDraft] = useState('')
+  const { copy, copied } = useCopy()
+
   const selected = selectedStationId
     ? stations.find((s) => s.id === selectedStationId) ?? null
     : null
@@ -36,6 +51,37 @@ export default function StationsScreen({ selectedStationId, onSelectStation }: P
   ]
 
   const statusLine = selected?.status === 'active' ? 'Signal strong' : 'Context stored'
+
+  function handleAddStation() {
+    if (!stationDraft.trim()) return
+    onAddStation(stationDraft)
+    setStationDraft('')
+    setAddingStation(false)
+  }
+
+  function handleParkIt(note: string) {
+    if (!selected) return
+    onUpdateStation(selected.id, {
+      status: 'parked',
+      parkNote: note || null,
+      lastUpdated: todayLabel(),
+    })
+  }
+
+  function handleTuneBackIn() {
+    if (!selected) return
+    onUpdateStation(selected.id, {
+      status: 'active',
+      lastUpdated: todayLabel(),
+    })
+  }
+
+  function handleToggleTodo(todoId: string) {
+    if (!selected) return
+    onUpdateStation(selected.id, {
+      todos: selected.todos.map(t => t.id === todoId ? { ...t, checked: !t.checked } : t),
+    })
+  }
 
   return (
     <div className="h-full flex overflow-hidden">
@@ -57,6 +103,46 @@ export default function StationsScreen({ selectedStationId, onSelectStation }: P
               onSelect={onSelectStation}
             />
           ))}
+        </div>
+        {/* Add station */}
+        <div className="px-3 py-2.5 border-t border-rs-border/60 flex-shrink-0">
+          {addingStation ? (
+            <div className="space-y-1.5">
+              <input
+                type="text"
+                value={stationDraft}
+                onChange={(e) => setStationDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleAddStation()
+                  if (e.key === 'Escape') { setAddingStation(false); setStationDraft('') }
+                }}
+                placeholder="Station name..."
+                autoFocus
+                className="w-full bg-rs-bg border border-rs-accent/30 rounded px-2 py-1.5 text-xs text-rs-text placeholder-rs-muted/40 focus:outline-none focus:border-rs-accent/60"
+              />
+              <div className="flex gap-1.5">
+                <button
+                  onClick={handleAddStation}
+                  className="text-[11px] px-2.5 py-1 rounded border border-rs-accent/40 bg-rs-accent/15 text-rs-accent hover:bg-rs-accent/25 transition-colors"
+                >
+                  Add
+                </button>
+                <button
+                  onClick={() => { setAddingStation(false); setStationDraft('') }}
+                  className="text-[11px] px-2 py-1 text-rs-muted/50 hover:text-rs-muted transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              onClick={() => setAddingStation(true)}
+              className="w-full text-left text-[11px] text-rs-muted/40 hover:text-rs-muted/60 transition-colors"
+            >
+              + New Station
+            </button>
+          )}
         </div>
       </aside>
 
@@ -86,40 +172,65 @@ export default function StationsScreen({ selectedStationId, onSelectStation }: P
                     <span className="text-xs text-rs-accent/60">· {statusLine}</span>
                   </div>
                 </div>
-                <div className="flex-shrink-0 text-rs-accent/20 mt-1">
+                <div className="flex-shrink-0 flex flex-col items-end gap-3 mt-1">
+                  <button
+                    onClick={() => copy(stationToMarkdown(selected))}
+                    className={`transition-colors p-1 rounded ${
+                      copied
+                        ? 'text-rs-accent/70'
+                        : 'text-rs-accent/20 hover:text-rs-accent/50'
+                    }`}
+                    aria-label="Copy as Markdown"
+                    title={copied ? 'Copied!' : 'Copy as Markdown'}
+                  >
+                    {copied ? (
+                      <svg width="13" height="13" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                        <path d="M1.5 5.5l2.5 2.5 4.5-5"/>
+                      </svg>
+                    ) : (
+                      <svg width="13" height="13" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3.5" y="0.5" width="6" height="7" rx="1"/>
+                        <path d="M0.5 3.5v6a1 1 0 001 1h6"/>
+                      </svg>
+                    )}
+                  </button>
                   <NowPlayingWaveform />
                 </div>
               </div>
             </div>
 
             {/* Where's My Head At */}
-            {selected.mindsetNote && (
-              <div className="rounded-xl bg-rs-accent/[0.08] border border-rs-accent/25 p-4">
-                <h3 className={`${moduleLabel} text-rs-accent`}>
-                  Where's My Head At
-                </h3>
-                <p className="text-sm italic text-rs-text/85 leading-relaxed">
-                  {selected.mindsetNote}
-                </p>
-              </div>
-            )}
+            <div className="rounded-xl bg-rs-accent/[0.08] border border-rs-accent/25 p-4">
+              <h3 className={`${moduleLabel} text-rs-accent`}>Where's My Head At</h3>
+              <InlineEdit
+                value={selected.mindsetNote ?? ''}
+                onSave={(val) => onUpdateStation(selected.id, { mindsetNote: val || null, lastUpdated: todayLabel() })}
+                placeholder="How are you feeling about this one right now?"
+                displayClassName="text-sm text-rs-text/85"
+                italic
+                rows={3}
+              />
+            </div>
 
             {/* Current Signal */}
             <div className="rounded-xl bg-rs-surface border border-rs-border/70 p-4">
               <h3 className={`${moduleLabel} text-rs-accent/60`}>Current Signal</h3>
-              <p className="text-sm text-rs-text/80 leading-relaxed">{selected.whereILeftOff}</p>
+              <InlineEdit
+                value={selected.whereILeftOff}
+                onSave={(val) => onUpdateStation(selected.id, { whereILeftOff: val, lastUpdated: todayLabel() })}
+                placeholder="What's the factual state of this work right now?"
+                displayClassName="text-sm text-rs-text/80"
+                rows={4}
+              />
             </div>
 
             {/* Open Loops + Decisions — two-up grid */}
             <div className="grid grid-cols-2 gap-3">
 
-              {/* Open Loops */}
               <div className="rounded-xl bg-rs-surface border border-rs-border/70 p-4">
                 <div className="flex items-center justify-between mb-2.5">
                   <h3 className={`${moduleLabel} text-rs-accent/60 mb-0`}>Open Loops</h3>
-                  <span className="text-[10px] font-mono text-rs-muted/40">
-                    {selected.openQuestions.length}
-                  </span>
+                  <span className="text-[10px] font-mono text-rs-muted/40">{selected.openQuestions.length}</span>
                 </div>
                 {selected.openQuestions.length === 0 ? (
                   <p className="text-xs text-rs-muted/40">None.</p>
@@ -135,13 +246,10 @@ export default function StationsScreen({ selectedStationId, onSelectStation }: P
                 )}
               </div>
 
-              {/* Decisions / Calls Made */}
               <div className="rounded-xl bg-rs-surface border border-rs-border/70 p-4">
                 <div className="flex items-center justify-between mb-2.5">
                   <h3 className={`${moduleLabel} text-rs-accent/60 mb-0`}>Decisions Made</h3>
-                  <span className="text-[10px] font-mono text-rs-muted/40">
-                    {selected.decisionsMade.length}
-                  </span>
+                  <span className="text-[10px] font-mono text-rs-muted/40">{selected.decisionsMade.length}</span>
                 </div>
                 {selected.decisionsMade.length === 0 ? (
                   <p className="text-xs text-rs-muted/40">None.</p>
@@ -152,9 +260,7 @@ export default function StationsScreen({ selectedStationId, onSelectStation }: P
                         <span className="text-rs-accent/40 flex-shrink-0 mt-0.5">◦</span>
                         <span className="leading-relaxed">
                           {d.text}
-                          {d.date && (
-                            <span className="text-rs-muted/40 font-mono ml-1.5">{d.date}</span>
-                          )}
+                          {d.date && <span className="text-rs-muted/40 font-mono ml-1.5">{d.date}</span>}
                         </span>
                       </li>
                     ))}
@@ -169,9 +275,13 @@ export default function StationsScreen({ selectedStationId, onSelectStation }: P
               <h3 className={`${moduleLabel} text-rs-amber/70`}>
                 <span className="mr-1.5">▶</span>Next Useful Move
               </h3>
-              <p className="text-sm font-medium text-rs-amber leading-relaxed">
-                {selected.nextMove}
-              </p>
+              <InlineEdit
+                value={selected.nextMove}
+                onSave={(val) => onUpdateStation(selected.id, { nextMove: val, lastUpdated: todayLabel() })}
+                placeholder="What's the one move that would unstick this?"
+                displayClassName="text-sm font-medium text-rs-amber"
+                rows={2}
+              />
             </div>
 
           </div>
@@ -185,10 +295,15 @@ export default function StationsScreen({ selectedStationId, onSelectStation }: P
         )}
       </div>
 
-      {/* Right pane: station controls — visible on wide viewports */}
+      {/* Right pane: station controls */}
       <div className="hidden xl:flex w-56 flex-shrink-0 border-l border-rs-border flex-col overflow-hidden bg-rs-surface">
         {selected ? (
-          <StationTodos station={selected} />
+          <StationTodos
+            station={selected}
+            onParkIt={handleParkIt}
+            onTuneBackIn={handleTuneBackIn}
+            onToggleTodo={handleToggleTodo}
+          />
         ) : (
           <div className="flex-1 flex items-center justify-center px-4">
             <p className="text-rs-muted/30 text-xs text-center">

@@ -1,8 +1,11 @@
+import { useCopy } from '../useCopy'
+import { crateItemToMarkdown } from '../markdown'
 import type { CrateItem } from '../types'
 
 interface Props {
   item: CrateItem
   stationName: string | null
+  onDelete?: () => void
 }
 
 const typeStyles: Record<CrateItem['type'], string> = {
@@ -25,10 +28,12 @@ const typeTopBorder: Record<CrateItem['type'], string> = {
   note:      'border-t-rs-muted',
 }
 
-export default function CrateCard({ item, stationName }: Props) {
+export default function CrateCard({ item, stationName, onDelete }: Props) {
+  const { copy, copied } = useCopy()
+
   return (
     <div
-      className={`bg-rs-surface border border-rs-border/60 border-t ${typeTopBorder[item.type]} rounded-lg p-4 flex flex-col gap-2.5 shadow-md shadow-black/40 hover:shadow-xl hover:shadow-black/50 hover:bg-rs-surface-raised transition-all cursor-default`}
+      className={`group bg-rs-surface border border-rs-border/60 border-t ${typeTopBorder[item.type]} rounded-lg p-4 flex flex-col gap-2.5 shadow-md shadow-black/40 hover:shadow-xl hover:shadow-black/50 hover:bg-rs-surface-raised transition-all cursor-default`}
     >
       <div className="flex items-start justify-between gap-2">
         <span
@@ -36,11 +41,41 @@ export default function CrateCard({ item, stationName }: Props) {
         >
           {item.type}
         </span>
-        {stationName && (
-          <span className="text-xs font-medium text-rs-accent/60 truncate mt-0.5">
-            ↳ {stationName}
-          </span>
-        )}
+        <div className="flex items-start gap-1.5 flex-shrink-0">
+          {stationName && (
+            <span className="text-xs font-medium text-rs-accent/60 truncate mt-0.5">
+              ↳ {stationName}
+            </span>
+          )}
+          <button
+            onClick={() => copy(crateItemToMarkdown(item, stationName))}
+            className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded text-rs-muted/40 hover:text-rs-amber/70 flex-shrink-0 mt-0.5"
+            aria-label="Copy as Markdown"
+            title={copied ? 'Copied!' : 'Copy as Markdown'}
+          >
+            {copied ? (
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M1.5 5.5l2.5 2.5 4.5-5"/>
+              </svg>
+            ) : (
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3.5" y="0.5" width="6" height="7" rx="1"/>
+                <path d="M0.5 3.5v6a1 1 0 001 1h6"/>
+              </svg>
+            )}
+          </button>
+          {onDelete && (
+            <button
+              onClick={onDelete}
+              className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded text-rs-muted/40 hover:text-red-400/70 flex-shrink-0 mt-0.5"
+              aria-label="Delete"
+            >
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M2 2l6 6M8 2L2 8"/>
+              </svg>
+            </button>
+          )}
+        </div>
       </div>
 
       <h3 className="text-sm font-semibold text-rs-text leading-snug">{item.title}</h3>
